@@ -1,0 +1,79 @@
+from django.contrib.auth import authenticate
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from .serializers import LoginSerializer
+
+
+class LoginView(APIView):
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request):
+
+        print("=" * 60)
+        print("REQUEST DATA:", request.data)
+
+        serializer = LoginSerializer(data=request.data)
+
+        if not serializer.is_valid():
+            print("SERIALIZER ERRORS:", serializer.errors)
+
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        username = serializer.validated_data.get("username")
+        password = serializer.validated_data.get("password")
+
+        print("USERNAME:", repr(username))
+        print("PASSWORD:", repr(password))
+
+        user = authenticate(
+            username=username,
+            password=password
+        )
+
+        print("AUTHENTICATED USER:", user)
+
+        if user is None:
+            return Response(
+                {
+                    "success": False,
+                    "message": "Invalid username or password"
+                },
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        if not user.is_superuser:
+            return Response(
+                {
+                    "success": False,
+                    "message": "Only superusers can login."
+                },
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        refresh = RefreshToken.for_user(user)
+
+        response = {
+            "success": True,
+            "message": "Login Successful",
+            "access": str(refresh.access_token),
+            "refresh": str(refresh),
+            "user": {
+                "id": user.id,
+                "username": user.username,
+                "email": user.email,
+                "is_superuser": user.is_superuser,
+                "is_staff": user.is_staff,
+            },
+        }
+
+        print("LOGIN SUCCESS")
+        print("=" * 60)
+
+        return Response(response, status=status.HTTP_200_OK)

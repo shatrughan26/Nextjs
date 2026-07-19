@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/axios";
 import { Eye, EyeOff } from "lucide-react";
+import Link from "next/link"
 export default function LoginForm() {
   const router = useRouter();
 
@@ -91,6 +92,12 @@ export default function LoginForm() {
             {loading ? "Signing In..." : "Login"}
           </button>
         </div>
+        <Link
+        href="/register"
+        className="text-blue-600 hover:text-blue-800 hover:underline"
+      >
+        Register
+      </Link>
       </form>
     </div>
   );

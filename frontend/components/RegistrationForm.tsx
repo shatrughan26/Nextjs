@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link"
+import { useRouter } from "next/navigation";
 export default function RegistrationForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const router = useRouter();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -33,7 +36,7 @@ export default function RegistrationForm() {
       return;
     }
 
-    console.log(formData);
+    router.push("/dashboard");
   };
 
   return (
@@ -90,9 +93,9 @@ export default function RegistrationForm() {
             className="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Select Gender</option>
-            <option value="">Male</option>
-            <option value="">Female</option>
-            <option value="">Other</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
           </select>
         </div>
 

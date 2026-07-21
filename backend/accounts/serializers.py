@@ -1,5 +1,75 @@
 from rest_framework import serializers
-
+from django.contrib.auth.models import User
+from .models import Profile
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
     password = serializers.CharField(write_only=True)
+
+class RegisterSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(write_only = True)
+    mobile = serializers.CharField(write_only = True)
+    gender = serializers.CharField(write_only = True)
+    confirm_password = serializers.CharField(write_only = True)
+
+    class Meta:
+        model = User
+        fields = [
+            "name",
+            "username",
+            "email",
+            "mobile",
+            "gender",
+            "password",
+            "confirm_password",
+        ]
+
+        extra_kwargs = {
+            "password": {"write_only":True}
+        }
+
+    def validate_email(self,value):
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError("Email already exists")
+        return value
+    
+    def validate_username(self, value):
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError("Username is already exists")
+        return value
+    
+    def validate_mobile(self, value):
+        if len(value) != 10 or not value.isdigit():
+            raise serializers.ValidationError("Enter a valid 10 digits mobile number")
+        return value
+    
+    def validate(self, attrs):
+        if attrs["password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError({"confirm password" : "password do not match."})
+        return attrs
+
+    def create(self, validated_data):
+        validated_data.pop("confirm_password")
+
+        mobile = validated_data.pop("pop")
+        gender = validated_data.pop("gender")
+        full_name = validated_data.pop("name")
+
+        names = full_name.split(maxsplit=1)
+        first_name = names[0]
+        last_name = names[1] if len(names) > 1 else ""
+
+        user = User.objects.create_user(
+            username=validated_data["username"],
+            email=validated_data["email"],
+            password=validated_data["password"],
+            first_name=first_name,
+            last_name=last_name,
+        )
+
+        Profile.objects.create(
+            user=user,
+            mobile=mobile,
+            gender=gender,
+        )
+
+        return user

@@ -1,8 +1,11 @@
 from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
+
+from .serializers import LoginSerializer, RegisterSerializer
 
 from .serializers import LoginSerializer
 
@@ -77,3 +80,38 @@ class LoginView(APIView):
         print("=" * 60)
 
         return Response(response, status=status.HTTP_200_OK)
+    
+class RegisterView(APIView):
+    authenticate_classes = []
+    Permission_classes = []
+
+    def post(self, request):
+        print("=" * 60)
+        print("REGISTER REQUEST:",request.data)
+
+        serializer = RegisterSerializer(data=request.data)
+
+        if not serializer.is_valid():
+            print("REGISTER ERRORS:", serializer.errors)
+
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST 
+            )
+        user = serializer.save()
+
+        print("REGISTER SUCCESS:", user.username)
+        print("=" * 60)
+
+        return Response(
+            {
+                "success":True,
+                "message":"Registration Successful",
+                "user":{
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email,
+                },
+            },
+            status=status.HTTP_201_CREATED,
+        )

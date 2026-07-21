@@ -50,7 +50,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop("confirm_password")
 
-        mobile = validated_data.pop("pop")
+        mobile = validated_data.pop("mobile")
         gender = validated_data.pop("gender")
         full_name = validated_data.pop("name")
 

@@ -51,14 +51,14 @@ class LoginView(APIView):
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
-        if not user.is_superuser:
-            return Response(
-                {
-                    "success": False,
-                    "message": "Only superusers can login."
-                },
-                status=status.HTTP_403_FORBIDDEN
-            )
+        # if not user.is_superuser:
+        #     return Response(
+        #         {
+        #             "success": False,
+        #             "message": "Only superusers can login."
+        #         },
+        #         status=status.HTTP_403_FORBIDDEN
+        #     )
 
         refresh = RefreshToken.for_user(user)
 
@@ -82,7 +82,7 @@ class LoginView(APIView):
         return Response(response, status=status.HTTP_200_OK)
     
 class RegisterView(APIView):
-    authenticate_classes = []
+    authentication_classes = []
     Permission_classes = []
 
     def post(self, request):

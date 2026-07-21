@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import Link from "next/link"
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import api from "@/lib/axios"
 export default function RegistrationForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -12,11 +13,12 @@ export default function RegistrationForm() {
 
   const [formData, setFormData] = useState({
     name: "",
+    username: "",
     email: "",
     mobile: "",
     gender: "",
     password: "",
-    confirmPassword: "",
+    confirm_password: "",
   });
 
   const handleChange = (
@@ -28,15 +30,29 @@ export default function RegistrationForm() {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (formData.password !== formData.confirmPassword) {
+    if (formData.password !== formData.confirm_password) {
       alert("Password do not match!");
       return;
     }
 
-    router.push("/dashboard");
+    try {
+      const response = await api.post("/register/", formData)
+
+      alert(response.data.message);
+
+      router.push("/login");
+    } catch (error:any){
+      console.error(error);
+
+      if (error.response) {
+        alert(JSON.stringify(error.response.data));
+      }else{
+        alert("Registration failed.");
+      }
+    }
   };
 
   return (
@@ -50,6 +66,19 @@ export default function RegistrationForm() {
             name="name"
             placeholder="Full Name"
             value={formData.name}
+            onChange={handleChange}
+            required
+            className="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        {/* Username */}
+        <div>
+          <input
+            type="text"
+            name="username"
+            placeholder="Username"
+            value={formData.username}
             onChange={handleChange}
             required
             className="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
@@ -124,9 +153,9 @@ export default function RegistrationForm() {
         <div className="relative">
           <input
             type={showConfirmPassword ? "text" : "password"}
-            name="confirmPassword"
+            name="confirm_password"
             placeholder="Confirm Password"
-            value={formData.confirmPassword}
+            value={formData.confirm_password}
             onChange={handleChange}
             required
             className="w-full border rounded-lg p-3 pr-12 outline-none focus:ring-2 focus:ring-blue-500"
@@ -143,26 +172,26 @@ export default function RegistrationForm() {
 
         {/* Register Button */}
         <button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition duration-300"
+          type="submit"
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition duration-300"
         >
-            Register
+          Register
         </button>
 
         <div>
-            <Link
-                href="/login"
-                className="text-blue-600 hover:text-blue-800 hover:underline mx-8.5"
-            >
-                Have an account? Login
-            </Link>
+          <Link
+            href="/login"
+            className="text-blue-600 hover:text-blue-800 hover:underline mx-8.5"
+          >
+            Have an account? Login
+          </Link>
 
-            <Link
-                href="/forgot-password"
-                className="text-blue-600 hover:text-blue-800 hover:underline"
-            >
-                Forgot password
-            </Link>
+          <Link
+            href="/forgot-password"
+            className="text-blue-600 hover:text-blue-800 hover:underline"
+          >
+            Forgot password
+          </Link>
         </div>
       </form>
     </div>

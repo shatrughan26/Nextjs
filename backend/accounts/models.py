@@ -19,5 +19,16 @@ class Profile(models.Model):
         choices=GENDER_CHOICES
     )
 
+    bio = models.TextField(
+        blank=True,
+        default="Hey there! I'm using this socail media app."
+    )
+
+    profile_image = models.ImageField(
+        upload_to="profile_images/",
+        blank=True,
+        null=True,
+    )
+
     def __str__(self):
         return self.user.username

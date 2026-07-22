@@ -14,7 +14,6 @@ export default function Dashboard() {
   const fetchProfile = async () => {
     try {
       const response = await api.get("/profile/");
-
       setUsername(response.data.username);
     } catch (error) {
       console.error(error);

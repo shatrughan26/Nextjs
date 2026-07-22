@@ -7,6 +7,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.response import Response
+from .serializers import ProfileSerializer
 
 from .serializers import LoginSerializer, RegisterSerializer
 
@@ -121,14 +122,13 @@ class RegisterView(APIView):
 
 class ProfileView(APIView):
     authentication_classes = [JWTAuthentication]
-    Permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        user = request.user
+        profile = request.user.profile
 
-        return Response({
-            "id":user.id,
-            "username":user.username,
-            "name":f"{user.first_name} {user.last_name}",
-            "email": user.email
-        })
+        serializer = ProfileSerializer(profile)
+
+        return Response(
+            serializer.data
+        )

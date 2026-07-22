@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from .models import Profile
+from rest_framework import serializers
+from .models import Profile
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
     password = serializers.CharField(write_only=True)
@@ -73,3 +75,26 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
 
         return user
+
+class ProfileSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(
+        source = "user.username",
+        read_only=True
+    )
+
+    name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Profile
+
+        fields = [
+            "username",
+            "name",
+            "bio",
+            "mobile",
+            "gender",
+            "profile_image",
+        ]
+
+    def get_name(self, obj):
+        return f"{obj.user.first_name} {obj.user.last_name}"

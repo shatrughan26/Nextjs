@@ -7,6 +7,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser, FormParser
 from .serializers import ProfileSerializer
 
 from .serializers import LoginSerializer, RegisterSerializer
@@ -124,13 +125,31 @@ class ProfileView(APIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
 
+    parser_classes = [MultiPartParser,FormParser]
+
     def get(self, request):
         profile = request.user.profile
-
         serializer = ProfileSerializer(profile)
-
         return Response(
             serializer.data
+        )
+
+    def patch (self, request):
+        profile = request.user.profile
+
+        serializer = ProfileSerializer(
+            profile,
+            data= request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(
+            serializer.errors,
+            status = status.HTTP_400_BAD_REQUEST
         )
 
 class UserSearchView(APIView):

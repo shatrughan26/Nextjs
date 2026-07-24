@@ -132,3 +132,24 @@ class ProfileView(APIView):
         return Response(
             serializer.data
         )
+
+class UserSearchView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        query = request.GET.get("q","")
+
+        users = User.objects.filter(
+            username__icontains  = query
+        )[:15]
+
+        data = [
+            {
+                "id": user.id,
+                "username":user.username,
+                "first_name":user.first_name,          
+            }
+            for user in users
+        ]
+
+        return Response(data)

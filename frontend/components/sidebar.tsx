@@ -23,7 +23,7 @@ const menu = [
 
 export default function Sidebar() {
   return (
-    <aside className="fixed left-4 top-4 h-[calc(100vh-2rem)] w-20 rounded-2xl bg-white shadow-xl">
+    <aside className="fixed left-4 top-4 h-[calc(100vh-2rem)] w-20 rounded-2xl bg-white shadow-xl z-50">
       <nav className="flex h-full flex-col py-4">
         {menu.map((item) => {
           const Icon = item.icon;

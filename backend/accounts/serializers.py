@@ -123,3 +123,29 @@ class UserSearchSerializer(serializers.ModelSerializer):
 
     def get_is_following(self, obj):
         return False
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(
+        source = "user.username",
+        read_only=True
+    )
+
+    name = serializers.SerializerMethodField()
+    is_following = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Profile
+        fields= [
+            "username",
+            "name",
+            "bio",
+            "gender",
+            "profile_image",
+            "is_following",
+        ]
+
+    def get_name(self, obj):
+        return f"{obj.user.first_name} {obj.user.last_name}".strip()
+
+    def get_is_following(self,obj):
+        return False

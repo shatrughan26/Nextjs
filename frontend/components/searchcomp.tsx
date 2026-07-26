@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 interface UserCardProp {
   username: string;
@@ -11,11 +14,16 @@ export default function SearchComp({
   image,
   isFollowing = false,
 }: UserCardProp) {
+  const router = useRouter();
+
   return (
-    <div className="flex items-center justify-between bg-white dark:bg-white p-4 rounded-xl shadow-md border hover:shadow-lg transition">
+    <div
+      onClick={() => router.push(`/oneclickprofileview/${username}`)}
+      className="flex items-center justify-between bg-white p-4 rounded-xl shadow-md border hover:shadow-lg transition cursor-pointer"
+    >
       <div className="flex items-center gap-3">
         <Image
-          src={image}
+          src={image || "/profile.jpg"}
           alt={username}
           width={50}
           height={50}
@@ -24,14 +32,21 @@ export default function SearchComp({
         />
 
         <div>
-          <h3 className="font-semibold text-gray-900">{username}</h3>
-          <p className="text-sm text-gray-500">@{username.toLowerCase()}</p>
+          <h3 className="font-semibold text-gray-900">
+            {username}
+          </h3>
+
+          <p className="text-sm text-gray-500">
+            @{username.toLowerCase()}
+          </p>
         </div>
       </div>
 
-      {/* Follow Button */}
-
       <button
+        onClick={(e) => {
+          e.stopPropagation(); // Prevent navigation when clicking the button
+          // Follow/Unfollow API will go here later
+        }}
         className={`px-5 py-2 rounded-lg font-medium transition ${
           isFollowing
             ? "bg-gray-200 text-gray-700 hover:bg-gray-300"

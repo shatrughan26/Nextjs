@@ -14,18 +14,13 @@ export default function SearchComp({
   return (
     <div className="flex items-center justify-between bg-white dark:bg-white p-4 rounded-xl shadow-md border hover:shadow-lg transition">
       <div className="flex items-center gap-3">
-        {/* <Image
+        <Image
           src={image}
           alt={username}
           width={50}
           height={50}
+          unoptimized
           className="rounded-full object-cover border"
-        /> */}
-
-        <img
-          src={image}
-          alt={username}
-          className="h-12 w-12 rounded-full object-cover border"
         />
 
         <div>

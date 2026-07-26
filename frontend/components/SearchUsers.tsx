@@ -1,11 +1,14 @@
 "use client";
 
+import SearchComp from "./searchcomp";
 import { useState } from "react";
 import api from "@/lib/axios";
 
 interface User {
   id: number;
   username: string;
+  profile_image?: string;
+  is_following?: boolean;
 }
 
 export default function SearchUsers() {
@@ -39,12 +42,14 @@ export default function SearchUsers() {
 
       <div className="mt-3">
         {users.map((user) => (
-          <div
+          <SearchComp
             key={user.id}
-            className="rounded-lg p-3 hover:bg-gray-100 cursor-pointer"
-          >
-            @{user.username}
-          </div>
+            username={user.username}
+            image={
+              user.profile_image || "/profile.jpg"
+            }
+            isFollowing={user.is_following}
+          />
         ))}
       </div>
     </div>

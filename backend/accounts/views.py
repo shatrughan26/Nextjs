@@ -9,6 +9,7 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser
 from .serializers import ProfileSerializer
+from .serializers import UserSearchSerializer
 
 from .serializers import LoginSerializer, RegisterSerializer
 
@@ -160,15 +161,11 @@ class UserSearchView(APIView):
 
         users = User.objects.filter(
             username__icontains  = query
-        )[:15]
+        ).exclude(id=request.user.id)[:15]
 
-        data = [
-            {
-                "id": user.id,
-                "username":user.username,
-                "first_name":user.first_name,          
-            }
-            for user in users
-        ]
-
-        return Response(data)
+        serializer = UserSearchSerializer(
+            users,
+            many=True,
+            context = {"request":request}
+        )
+        return Response(serializer.data)

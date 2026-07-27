@@ -5,6 +5,7 @@ from .views import (
     ProfileView,
     UserSearchView,
     UserProfileView,
+    FollowUserView,
 )
 
 urlpatterns = [
@@ -18,5 +19,11 @@ urlpatterns = [
         "users/<str:username>/",
         UserProfileView.as_view(),
         name="user-profile",
+    ),
+
+    path(
+        "users/<str:username>/follow/",
+        FollowUserView.as_view(),
+        name="follow-user"
     ),
 ]

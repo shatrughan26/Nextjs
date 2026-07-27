@@ -19,6 +19,7 @@ from .serializers import (
     UserProfileSerializer,
 )
 
+from .models import Follow
 
 class LoginView(APIView):
     authentication_classes = []
@@ -163,3 +164,47 @@ class UserProfileView(APIView):
         )
 
         return Response(serializer.data)
+
+class FollowUserView(APIView):
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, username):
+        try :
+            user_to_follow = User.objects.get(username=username)
+        except User.DoesNotExist:
+            return Response(
+                {"error" : "User not found."},
+                status = status.HTTP_404_NOT_FOUND,
+            )
+
+        #prevent users from following themselves
+        if request.user == user_to_follow:
+            return Response(
+                {"error" : "You cannot follow yourself."},
+                status = status.HTTP_400_BAD_REQUEST,
+            )
+
+        follow = Follow.objects.filter(
+            follower = request.user,
+            following = user_to_follow,
+        )
+
+        #if already following -> unfollow
+        if follow.exists():
+            follow.delete()
+            return Response(
+                {"following" : False},
+                status=status.HTTP_200_OK,
+            )
+
+        #Otherwise -> follow
+        Follow.objects.create(
+            follower = request.user,
+            following= user_to_follow,
+        )
+
+        return Response(
+            {"following":True},
+            status=status.HTTP_201_CREATED,
+        )

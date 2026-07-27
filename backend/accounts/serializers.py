@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth.models import User
 from .models import Profile
 from rest_framework import serializers
-from .models import Profile
+from .models import Profile, Follow
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
     password = serializers.CharField(write_only=True)
@@ -76,17 +76,20 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         return user
 
+from .models import Profile, Follow
+
 class ProfileSerializer(serializers.ModelSerializer):
     username = serializers.CharField(
-        source = "user.username",
-        read_only=True
+        source="user.username",
+        read_only=True,
     )
 
     name = serializers.SerializerMethodField()
+    followers_count = serializers.SerializerMethodField()
+    following_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Profile
-
         fields = [
             "username",
             "name",
@@ -94,10 +97,22 @@ class ProfileSerializer(serializers.ModelSerializer):
             "mobile",
             "gender",
             "profile_image",
+            "followers_count",
+            "following_count",
         ]
 
     def get_name(self, obj):
-        return f"{obj.user.first_name} {obj.user.last_name}"
+        return f"{obj.user.first_name} {obj.user.last_name}".strip()
+
+    def get_followers_count(self, obj):
+        return Follow.objects.filter(
+            following=obj.user
+        ).count()
+
+    def get_following_count(self, obj):
+        return Follow.objects.filter(
+            follower=obj.user
+        ).count()
 
 class UserSearchSerializer(serializers.ModelSerializer):
     profile_image = serializers.ImageField(
@@ -122,7 +137,15 @@ class UserSearchSerializer(serializers.ModelSerializer):
         return f"{obj.first_name} {obj.last_name}".strip()
 
     def get_is_following(self, obj):
-        return False
+        request = self.context.get("request")
+
+        if not request or request.user.is_anonymous:
+            return False
+
+        return Follow.objects.filter(
+            follower = request.user,
+            following = obj,
+        ).exists()
 
 class UserProfileSerializer(serializers.ModelSerializer):
     username = serializers.CharField(
@@ -133,19 +156,41 @@ class UserProfileSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
     is_following = serializers.SerializerMethodField()
 
+    followers_count = serializers.SerializerMethodField()
+    following_count = serializers.SerializerMethodField()
     class Meta:
         model = Profile
-        fields= [
+        fields = [
             "username",
             "name",
             "bio",
             "gender",
             "profile_image",
             "is_following",
+            "followers_count",
+            "following_count",
         ]
 
     def get_name(self, obj):
         return f"{obj.user.first_name} {obj.user.last_name}".strip()
 
-    def get_is_following(self,obj):
-        return False
+    def get_is_following(self, obj):
+        request = self.context.get("request")
+
+        if not request or request.user.is_anonymous:
+            return False
+
+        return Follow.objects.filter(
+            follower = request.user,
+            following = obj.user,
+        ).exists()
+
+    def get_followers_count(self, obj):
+        return Follow.objects.filter(
+            following=obj.user
+        ).count()
+
+    def get_following_count(self, obj):
+        return Follow.objects.filter(
+            follower = obj.user
+        ).count()

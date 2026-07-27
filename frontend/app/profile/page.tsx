@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Camera } from "lucide-react";
+import { Camera, LogOut } from "lucide-react";
 import Sidebar from "@/components/sidebar";
 import api from "@/lib/axios";
 
@@ -13,9 +14,14 @@ interface Profile {
   mobile: string;
   gender: string;
   profile_image: string | null;
+
+  followers_count: number;
+  following_count: number;
 }
 
 export default function ProfilePage() {
+  const router = useRouter();
+
   const [profile, setProfile] = useState<Profile | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -56,6 +62,15 @@ export default function ProfilePage() {
     }
   };
 
+  const handleLogout = () => {
+    // Remove JWT tokens
+    localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
+
+    // Redirect to login page
+    router.push("/login");
+  };
+
   if (!profile) {
     return (
       <div className="flex min-h-screen items-center justify-center text-xl font-semibold">
@@ -65,15 +80,25 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-scree">
+    <div className="min-h-screen">
       <Sidebar />
 
+      {/* Top Right Logout Button */}
+      <div className="flex justify-end px-8 pt-6">
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2 font-semibold text-white shadow-lg transition hover:bg-red-700"
+        >
+          <LogOut size={18} />
+          Logout
+        </button>
+      </div>
+
       {/* Cover */}
-      <div className="h-38 w-full bg-gradient-to-r" />
+      <div className="h-20 w-full bg-gradient-to-r "></div>
 
       <div className="mx-auto max-w-4xl px-6">
         <div className="-mt-24 rounded-3xl bg-white p-8 shadow-xl">
-
           {/* Profile Image */}
           <div className="flex justify-center">
             <div
@@ -137,9 +162,7 @@ export default function ProfilePage() {
           <div className="mt-6 text-center">
             <h1 className="text-4xl font-bold">{profile.name}</h1>
 
-            <p className="mt-2 text-lg text-gray-500">
-              @{profile.username}
-            </p>
+            <p className="mt-2 text-lg text-gray-500">@{profile.username}</p>
           </div>
 
           {/* Bio */}
@@ -152,12 +175,16 @@ export default function ProfilePage() {
           {/* Followers */}
           <div className="mt-10 flex justify-center gap-20">
             <div className="text-center">
-              <h2 className="text-3xl font-bold text-blue-600">0</h2>
+              <h2 className="text-3xl font-bold text-blue-600">
+                {profile.followers_count}
+              </h2>
               <p className="text-gray-500">Followers</p>
             </div>
 
             <div className="text-center">
-              <h2 className="text-3xl font-bold text-blue-600">0</h2>
+              <h2 className="text-3xl font-bold text-blue-600">
+                {profile.following_count}
+              </h2>
               <p className="text-gray-500">Following</p>
             </div>
           </div>
